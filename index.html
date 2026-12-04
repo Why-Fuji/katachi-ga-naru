@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>かたちが鳴る — 描いた輪郭の固有振動を聴く打楽器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <main class="stage">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="view" aria-label="形と振動モード。内側をクリックで叩き、外側からドラッグで輪郭を描く"></canvas>
+        <div class="hud">
+          <div class="hud-mode" id="hud-mode">—</div>
+          <div class="hud-sub" id="hud-sub"></div>
+          <div class="hud-probe" id="hud-probe"></div>
+        </div>
+        <div class="hud-right" id="hud-right"></div>
+        <div class="toast" id="message" role="status" aria-live="polite"></div>
+      </div>
+      <div class="spectrum-row" id="spectrum-row">
+        <canvas id="spectrum" aria-label="倍音比のスペクトル。整数比の目盛に各モードを並べ、打撃後の振幅を示す。クリックでモードを選ぶ"></canvas>
+        <div class="legend" aria-hidden="true">
+          <span><span class="sw neg"></span>−</span><span><span class="sw pos"></span>+</span><span><span class="sw line"></span>節線</span>
+        </div>
+      </div>
+    </main>
+    <aside class="panel">
+      <header class="brand">
+        <h1>かたちが鳴る</h1>
+        <p>描いた輪郭の固有振動を聴く</p>
+      </header>
+
+      <section class="group">
+        <div class="label">形 <span class="hint">内側を叩く／外側からドラッグで描く</span></div>
+        <div class="seg presets" id="presets">
+          <button data-preset="square" title="1">正方形</button>
+          <button data-preset="rect" title="2">長方形</button>
+          <button data-preset="circle" title="3">円</button>
+          <button data-preset="L" title="4">L字</button>
+          <button data-preset="star" title="5">星</button>
+        </div>
+        <div class="row">
+          <button class="tool" id="tool-draw" title="D">✎ 描く</button>
+          <label class="slider grow">
+            <span>歪み</span>
+            <input type="range" id="distortion" min="0" max="1" step="0.01" value="0">
+            <output id="distortion-out">0.00</output>
+          </label>
+          <button class="tool" id="replay" aria-pressed="false" title="比較：歪みを変えるたびに同じ点を自動で叩く（C）">♪ 比較</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="grid2">
+          <div>
+            <div class="label">モデル <span class="hint">P</span></div>
+            <div class="seg" id="model">
+              <button data-model="membrane">膜</button>
+              <button data-model="plate">板</button>
+            </div>
+          </div>
+          <div>
+            <div class="label">ハンマー <span class="hint">H</span></div>
+            <div class="seg" id="hammer">
+              <button data-hammer="soft">soft</button>
+              <button data-hammer="hard">hard</button>
+            </div>
+          </div>
+        </div>
+        <div class="label">素材 <span class="hint">M</span></div>
+        <div class="seg" id="material">
+          <button data-material="drum">drum</button>
+          <button data-material="wood">wood</button>
+          <button data-material="metal">metal</button>
+        </div>
+        <label class="slider">
+          <span>ピッチ</span>
+          <input type="range" id="pitch" min="-1" max="1" step="0.01" value="0">
+          <output id="pitch-out">×1.00</output>
+        </label>
+        <div class="grid2">
+          <label class="slider">
+            <span>格子 N</span>
+            <input type="range" id="resolution" min="32" max="80" step="1" value="50">
+            <output id="resolution-out">50</output>
+          </label>
+          <label class="slider">
+            <span>モード数</span>
+            <input type="range" id="modecount" min="1" max="32" step="1" value="16">
+            <output id="modecount-out">16</output>
+          </label>
+        </div>
+      </section>
+
+      <section class="group modes">
+        <div class="label">モード <span class="hint">← → で選ぶ</span><span class="right" id="ratio-head">f / f₁</span></div>
+        <ol class="mode-list" id="mode-list"></ol>
+      </section>
+
+      <footer class="status">
+        <div id="status-line">起動中…</div>
+        <details class="keys">
+          <summary>キー操作</summary>
+          クリック/Space：叩く　Shift+矢印：カーソル　D：描く（Space 頂点・Enter 閉じる・⌫ 戻す）　1–5：プリセット　[ ]：歪み　C：比較　P：膜/板　M：素材　H：ハンマー　←→：モード　Home/End：モード端
+        </details>
+      </footer>
+    </aside>
+  </div>
+  <div class="mode-peek" id="mode-peek" aria-hidden="true"><canvas></canvas><div class="peek-text"></div></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
